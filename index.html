@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Alert 2 Serial Number Generator</title>
+    <style>
+        body {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ff6b6b;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            font-family: 'Consolas', monospace;
+            border: 2px solid #4ecdc4;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: linear-gradient(45deg, #ee5a52, #ff6b6b);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(238, 90, 82, 0.4);
+        }
+        
+        .output {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #4ecdc4;
+            border-radius: 5px;
+            padding: 15px;
+            font-size: 18px;
+            font-family: 'Consolas', monospace;
+            white-space: pre-line;
+            min-height: 100px;
+            color: #4ecdc4;
+        }
+        
+        .debug-section {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+        }
+        
+        .info {
+            background: rgba(23, 162, 184, 0.2);
+            border-left: 4px solid #17a2b8;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .disclaimer {
+            background: rgba(220, 53, 69, 0.15);
+            border: 2px solid #dc3545;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #fff;
+        }
+        
+        .disclaimer h3 {
+            color: #ff6b6b;
+            margin-top: 0;
+            font-size: 1.3em;
+        }
+        
+        .disclaimer p {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+        
+        .disclaimer strong {
+            color: #ffcccb;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        
+        .serial-display {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Red Alert 2 Serial Generator</h1>
+        
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <h3>⚠️ Important Disclaimer</h3>
+            <p><strong>This algorithm is sourced from the internet and this project is intended for research and educational purposes only.</strong></p>
+            <p>Having a CD key does <strong>NOT</strong> allow you to play Red Alert 2 directly. Players still require an original game disc to pass SafeDisc authentication. This project is designed solely to help legitimate users who have lost the CD key printed on their original game packaging.</p>
+            <p><strong>Please do not abuse this tool.</strong> Support the developers by purchasing legitimate copies of the game.</p>
+        </div>
+        
+        <div class="info">
+            <strong>Instructions:</strong><br>
+            • Click "Generate Serials" to get RA2 Original and Yuri's Revenge serial numbers<br>
+            • Enter custom 18 digits to calculate checksum<br>
+            • Debug mode allows testing with custom prefixes
+        </div>
+        
+        <!-- Auto Generation Mode -->
+        <div class="section">
+            <h3>🚀 Auto Generation Mode</h3>
+            <button onclick="generateBothSerials()">Generate Serials</button>
+            <div id="autoOutput" class="output serial-display"></div>
+        </div>
+        
+        <!-- Custom Input Mode -->
+        <div class="section">
+            <h3>🔧 Custom Input Mode</h3>
+            <div class="input-group">
+                <label for="customInput">Enter 18 digits (separators allowed, e.g., 123456-789012-345678):</label>
+                <input type="text" id="customInput" placeholder="020793-866728-307086">
+            </div>
+            <button onclick="calculateCustom()">Calculate Checksum</button>
+            <label>
+                <input type="checkbox" id="noCorrection"> Don't auto-correct prefix to 0207
+            </label>
+            <div id="customOutput" class="output serial-display"></div>
+        </div>
+        
+        <!-- Debug Mode -->
+        <div class="section debug-section">
+            <h3>🔍 Debug Mode</h3>
+            <div class="input-group">
+                <label for="debugPrefix">Custom prefix (max 18 digits):</label>
+                <input type="text" id="debugPrefix" placeholder="1234">
+            </div>
+            <button onclick="generateDebugSerial()">Generate Debug Serial</button>
+            <div id="debugOutput" class="output serial-display"></div>
+        </div>
+        
+        <div class="footer">
+            <p>Algorithm based on Red Alert 2 original serial generator reverse engineering</p>
+            <p>RA2 prefix: 025 | YR prefix: 050</p>
+        </div>
+    </div>
+
+    <script>
+        // Exact port of C version serial number generation algorithm
+        function GenerateSerialNumber(inputChars) {
+            // Ensure input is string
+            if (typeof inputChars !== 'string') {
+                inputChars = String(inputChars);
+            }
+            
+            // First part calculation (6-digit groups, mod 97)
+            let checksum_part1 = 0;
+            let multiplier = -5;
+            
+            while (true) {
+                // Calculate 10^6
+                let iVar2 = 1;
+                let group_size = 6;
+                while (group_size !== 0) {
+                    iVar2 = iVar2 * 10;
+                    group_size = group_size - 1;
+                }
+                
+                let power_of_ten = 0;
+                group_size = multiplier + 7;
+                
+                while (true) {
+                    let end_boundary = 0x12; // 18
+                    if (group_size < 0x13) { // 19
+                        end_boundary = group_size;
+                    }
+                    if (end_boundary <= multiplier) break;
+                    
+                    if (-1 < multiplier) {
+                        let charCode = inputChars.charCodeAt(multiplier);
+                        power_of_ten = power_of_ten + (charCode - 0x30) * iVar2;
+                    }
+                    iVar2 = Math.floor(iVar2 / 10);
+                    multiplier = multiplier + 1;
+                }
+                
+                checksum_part1 = (power_of_ten + checksum_part1) % 0x61; // mod 97
+                multiplier = group_size;
+                
+                if (group_size >= 0x12) break; // >= 18
+            }
+            
+            // Second part calculation (4-digit groups, mod 93)
+            let uVar1 = 0;
+            multiplier = 0;
+            
+            while (true) {
+                // Calculate 10^4
+                let iVar2 = 1;
+                let group_size = 4;
+                while (group_size !== 0) {
+                    iVar2 = iVar2 * 10;
+                    group_size = group_size - 1;
+                }
+                
+                let power_of_ten = 0;
+                group_size = multiplier + 5;
+                
+                while (true) {
+                    let end_boundary = 0x12; // 18
+                    if (group_size < 0x13) { // 19
+                        end_boundary = group_size;
+                    }
+                    if (end_boundary <= multiplier) break;
+                    
+                    if (-1 < multiplier) {
+                        let charCode = inputChars.charCodeAt(multiplier);
+                        power_of_ten = power_of_ten + (charCode - 0x30) * iVar2;
+                    }
+                    iVar2 = Math.floor(iVar2 / 10);
+                    multiplier = multiplier + 1;
+                }
+                
+                uVar1 = (power_of_ten + uVar1) % 0x5d; // mod 93
+                multiplier = group_size;
+                
+                if (group_size >= 0x12) break; // >= 18
+            }
+            
+            // Format output XXXXXX-XXXXXX-XXXXXX-####
+            const finalChecksum = checksum_part1 * 100 + uVar1;
+            const formatted = 
+                inputChars.substring(0, 6) + '-' +
+                inputChars.substring(6, 12) + '-' +
+                inputChars.substring(12, 18) + '-' +
+                String(finalChecksum).padStart(4, '0');
+            
+            return formatted;
+        }
+        
+        // Generate random digit
+        function generateRandomDigit() {
+            return Math.floor(Math.random() * 10).toString();
+        }
+        
+        // Generate 18-digit random string
+        function generateRandomString(prefix = '', length = 18) {
+            let result = prefix;
+            for (let i = prefix.length; i < length; i++) {
+                result += generateRandomDigit();
+            }
+            return result;
+        }
+        
+        // Generate both RA2 and YR serial numbers
+        function generateBothSerials() {
+            // RA2 Original (025 prefix)
+            const ra2Input = generateRandomString('025', 18);
+            const ra2Serial = GenerateSerialNumber(ra2Input);
+            
+            // Yuri's Revenge (050 prefix)
+            const yrInput = generateRandomString('050', 18);
+            const yrSerial = GenerateSerialNumber(yrInput);
+            
+            const output = `RA2: ${ra2Serial}\nYR:  ${yrSerial}`;
+            document.getElementById('autoOutput').textContent = output;
+        }
+        
+        // Handle custom input
+        function calculateCustom() {
+            const input = document.getElementById('customInput').value;
+            const noCorrection = document.getElementById('noCorrection').checked;
+            
+            // Extract digits only
+            const digits = input.replace(/[^0-9]/g, '');
+            
+            if (digits.length !== 18) {
+                document.getElementById('customOutput').textContent = 
+                    'Error: Need exactly 18 digits';
+                return;
+            }
+            
+            let inputChars = digits;
+            
+            // Check and correct prefix
+            if (!noCorrection && !digits.startsWith('0207')) {
+                inputChars = '0207' + digits.substring(4);
+                document.getElementById('customOutput').textContent = 
+                    `Note: First 4 digits corrected to 0207\n${GenerateSerialNumber(inputChars)}`;
+            } else if (noCorrection && !digits.startsWith('0207')) {
+                document.getElementById('customOutput').textContent = 
+                    `Warning: First 4 digits are not 0207, serial may be invalid\n${GenerateSerialNumber(inputChars)}`;
+            } else {
+                document.getElementById('customOutput').textContent = 
+                    GenerateSerialNumber(inputChars);
+            }
+        }
+        
+        // Generate debug serial
+        function generateDebugSerial() {
+            const prefix = document.getElementById('debugPrefix').value;
+            
+            // Validate prefix contains only digits
+            if (prefix && !/^[0-9]*$/.test(prefix)) {
+                document.getElementById('debugOutput').textContent = 
+                    'Error: Prefix must contain only digits 0-9';
+                return;
+            }
+            
+            if (prefix.length > 18) {
+                document.getElementById('debugOutput').textContent = 
+                    'Error: Prefix too long (max 18 digits)';
+                return;
+            }
+            
+            const fullInput = generateRandomString(prefix, 18);
+            const serial = GenerateSerialNumber(fullInput);
+            
+            document.getElementById('debugOutput').textContent = serial;
+        }
+        
+        // Generate once on page load
+        window.onload = function() {
+            generateBothSerials();
+        };
+        
+        // Enter key support
+        document.getElementById('customInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateCustom();
+            }
+        });
+        
+        document.getElementById('debugPrefix').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateDebugSerial();
+            }
+        });
+    </script>
+</body>
+</html>
