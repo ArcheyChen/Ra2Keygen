@@ -2,6 +2,8 @@
 
 A repository designed to help legitimate users who have lost their Red Alert 2 CD keys.
 
+**Try the live demo:** https://archeychen.github.io/Ra2Keygen/
+
 ## Disclaimer
 
 **This algorithm is sourced from the internet and this project is intended for research and educational purposes only.**
